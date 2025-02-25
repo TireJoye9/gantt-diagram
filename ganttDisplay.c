@@ -33,12 +33,12 @@ void userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS]) {
     int userTasks = 0;
 
     // Welcome message
-    printf("Welcome to the Gantt Generator\n
+    printf("Welcome to the Gantt Generator\n);
     Would you like to use the test example or create your on Gantt from scratch ? (yes or no)\n");
-    fgets(ganttCreationChoice, sizeof(ganttCreationChoice), stdin); // use fgets because i can specify how many characters to read int
+    fgets(ganttCreationChoice, sizeof(*ganttCreationChoice), stdin); // use fgets because i can specify how many characters to read int
 
     // If Yes
-    if (strcmp(ganttCreationChoice, toupper("yes")) == 0) {
+    if (strcmp(ganttCreationChoice, "yes") == 0) {
         // run function that creates template gantt display
         printf("You decided to create a template");
     }
@@ -64,24 +64,24 @@ void userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS]) {
             for (int i = 0; i < userTasks; i++) {
                 printf("Please enter the task name of %d\n", i + 1);
                 if (fgets(taskName, sizeof(taskName), stdin) != NULL) {
-                    strcpy(tasks[i].taskName, taskName);
+                    strcpy(taskArray[i].taskName, taskName);
                     // TODO: might need to remove newline
 
                     // Ask about start-end month
                     printf("Start month (1-12):\n");
-                    scanf("%d", &tasks[i].startMonth);
+                    scanf("%d", &taskArray[i].startMonth);
 
                     // End month
                     printf("End month (1-12):\n");
-                    scanf("%d", &tasks[i].endMonth);
+                    scanf("%d", &taskArray[i].endMonth);
 
                     // Ask about dependency number
                     printf("Enter how many dependencies this task has\n");
-                    scanf("%d", &tasks[i].dependencies);
+                    scanf("%d", &taskArray[i].dependencies);
                 }
                 else {
                     printf("Invalid answer, try again");
-                    return 1;
+                    return;
                 }
             }
         }
