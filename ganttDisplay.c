@@ -2,6 +2,51 @@
 
 // TODO: function that prints 1 single bar/line
 
+void DottedLineHorizontal(void)//same as function below but prints dotted line
+{
+    for (int i = 0; i < 20; i++)5 dashes 20 times
+    {
+    printf("-----");
+    }
+}
+
+
+//Creates horizontal line for chart,can be changed easily by altering loop,
+void LineHorizontal(void) //total amount depends on how long we make gant chart.
+{
+    for (int i = 0; i < 20; i++)//5 underscores 20 times
+    {
+    printf("_____");
+    }
+}
+
+//Just prints out 3 X's indicator that there is a task on that month
+void Task(void)
+{
+	for (int i = 0; i < 3; i++)
+	{
+		printf("X");
+	}
+
+}
+
+//function just for white space (5 characters long)
+void NoTask();
+{
+    printf("     ")
+}
+
+/*what i was thinking we could set up a conditional loop like
+printf("Clean Car")
+for (int i = 1; i < 12; i++)   The months we have we will create an enum variable  
+ if (task_1 == i)               e.g enum Months = {january = 1, Febuary, March, April etc}
+    {
+        task();
+    }
+    else()
+    Notask();
+*/
+
 /* 
 
 0
@@ -25,7 +70,7 @@ Enter how many dependencies this task has
 2
 Enter dependent task
 1
-Enter depende
+Enter dependent task
 */
 
 void userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS]) {
@@ -66,6 +111,7 @@ void userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS]) {
                 if (fgets(taskName, sizeof(taskName), stdin) != NULL) {
                     strcpy(taskArray[i].taskName, taskName);
                     // TODO: might need to remove newline
+                    remove_newline_ch(taskarray[i]);
 
                     // Ask about start-end month
                     printf("Start month (1-12):\n");
@@ -88,6 +134,45 @@ void userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS]) {
     }
 }
 
-// make sure to ask user to edit tasks, probably do this in the function
+//Created function to remove newline, if you think its uncessary just copy, and delete function.
+void remove_newline_ch(char *line)
+{
+    int new_line = strlen(line) -1;
+    if (line[new_line] == '\n')
+        line[new_line] = '\0';
+}
 
+
+// make sure to ask user to edit tasks, probably do this in the function
+//Function regarding user requesting an edit, can change argument if needed.
+//Finish Off TODO:
+void EditTask(void)
+{
+    //to store users choice to edit or not
+    char choice[10];
+    	//Prompt
+    printf("If you wish to edit the Gantt please type ''edit''  /  If you wish to run a test, type ''test'' or to 
+    exit, type ''quit'' and then press enter to execute your option.");
+
+    scanf("%s", choice); //change to fgets
+
+    if (strcasecmp(choice, "edit")) //ignores case so we dont need to change to lower or upper
+    {
+        //Code regarding editing tasks will be in here
+        printf("Please enter the task name you wish to change exactly");
+        scanf();//change to fgets
+
+        printf("Please enter the new task name or write its old one");
+        scanf(); //change to fgets
+    }
+    else
+    {
+        //Exits the function
+        return 0;
+    }
+
+
+}
 // 
+
+

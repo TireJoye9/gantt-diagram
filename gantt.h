@@ -1,4 +1,5 @@
 // header file
+
 // Make sure that we don't have duplicate header files
 #ifndef GANTT_DISPLAY_H
 #define GANTT_DISPLAY_H
