@@ -1,27 +1,27 @@
 # header file
 // Make sure that we don't have duplicate header files
-#ifndef SORT_AND_SHUFFLE_H
-#define SORT_AND_SHUFFLE_H
+#ifndef GANTT_DISPLAY_H
+#define GANTT_DISPLAY_H
 
-#define MAX_ARTISTS 4 // Change how many artists we can have
-#define MAX_SONGS 3 // Change how many songs each artist has
+#define MAX_TASKS 10 // Change how many songs each artist has
 #define MAX_LENGTH 100 // Change how long each character can be
-#define MAX_TOTAL_SONGS (MAX_ARTISTS * MAX_SONGS) // Double the count so it can hold the artist/song pair
+
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 
 // Struct to store song-artist pairs
 typedef struct {
     // If you change above constants then it will have an effect here
-    char song[MAX_LENGTH];
-    char artist[MAX_LENGTH];
+    char taskName[MAX_LENGTH];
+    int startMonth;
+    int endMonth;
+    int dependencies;
+    int taskID; // might want to use this for later
     // task (char (char/int), dependecy (int)
-} SongArtist;
+} Task;
 
 // Function prototypes
-void sortSongs(SongArtist *songList, int numOfSongs);
-void shuffleSongs(SongArtist *songList, int numOfSongs);
-int insertSongsForArtist(char songs[MAX_SONGS][MAX_LENGTH], char artists[MAX_ARTISTS][MAX_LENGTH]);
-void ASCIIArt(const char *artist);
-int isDuplicateArtist(char *artistName, char artists[MAX_ARTISTS][MAX_LENGTH], int artistCount);
-void fiveSongCheck(SongArtist *flatSongs, SongArtist *shuffledSongs, int numOfSongs);
+void userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS]);
 
 #endif // SORT_AND_SHUFFLE_H
