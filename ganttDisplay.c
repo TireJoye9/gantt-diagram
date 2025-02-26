@@ -1,178 +1,275 @@
+// gantt.c
 #include "gantt.h"
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 
-// TODO: function that prints 1 single bar/line
-
-void DottedLineHorizontal(void)//same as function below but prints dotted line
+// Creates dotted line (horizontal) for chart
+void dottedLineHorizontal() 
 {
-    for (int i = 0; i < 20; i++)5 dashes 20 times
+    for (int i = 0; i < 102; i++) 
     {
-    printf("-----");
+        printf("--");
     }
 }
 
-
-//Creates horizontal line for chart,can be changed easily by altering loop,
-void LineHorizontal(void) //total amount depends on how long we make gant chart.
+// Creates solid line (horizontal) for chart
+void lineHorizontal() 
 {
-    for (int i = 0; i < 20; i++)//5 underscores 20 times
+    for (int i = 0; i < 102; i++)
     {
-    printf("_____");
+        printf("__");
     }
 }
 
-//Just prints out 3 X's indicator that there is a task on that month
-void Task(void)
+/*
+ * Prints a "top column" cell with the given month name.
+ * This is used in ganttTemplate() to display the months across the top.
+ */
+void topColumn(char *month)
 {
-	for (int i = 0; i < 3; i++)
-	{
-		printf("X");
-	}
-
+    // Keep spacing as you had it
+    printf("   |   %s ", month);
 }
 
-//function just for white space (5 characters long)
-void NoTask();
-{
-    printf("     ")
-}
+#include <stdio.h>
+#include <string.h>
 
-/*what i was thinking we could set up a conditional loop like
-printf("Clean Car")
-for (int i = 1; i < 12; i++)   The months we have we will create an enum variable  
- if (task_1 == i)               e.g enum Months = {january = 1, Febuary, March, April etc}
-    {
-        task();
+/*
+ * printCenteredString:
+ *   Prints `text` in a field of `width` characters,
+ *   centered with spaces on left and right.
+ *   If text is longer than width, we truncate it.
+ */
+
+// This function is responsible for printing the task name and adding "equal" spacing
+// depending on the name of the task
+void printCenteredString(const char *text, int width)
+{
+    int len = strlen(text); // Grab length of string
+
+    // If text is bigger than (or exactly) the column width, just print it without maths
+    if (len >= width) {
+        printf("%.*s", width, text); // print up to 'width' chars
+        return;
     }
-    else()
-    Notask();
-*/
 
-/* 
+    // Calculate total spaces we have left
+    int totalSpace = width - len; // Ex. 9 (blank spaces) - 3 (length of string) = 6 total spaces
+    // Half goes on the left (floor division)
+    int leftSpace = totalSpace / 2; // we want xxx in the middle, and this provides that
+    // Remainder on the right
+    int rightSpace = totalSpace - leftSpace;
 
-0
-Please enter the task name
-Task_2
-Start month (1-12):
-5
-End month (1-12):
-8
-Enter how many dependencies this task has
-1
-Enter dependent task
-1
-Please enter the task name
-Task_3
-Start month (1-12):
-7
-End month (1-12):
-11
-Enter how many dependencies this task has
-2
-Enter dependent task
-1
-Enter dependent task
-*/
+    // Print left spaces
+    for (int i = 0; i < leftSpace; i++) {
+        putchar(' ');
+    }
 
-void userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS]) {
-    // Variable declarations
+    // Print the text
+    printf("%s", text);
+
+    // Print right spaces
+    for (int i = 0; i < rightSpace; i++) {
+        putchar(' ');
+    }
+}
+
+/*
+ * taskRow() prints one row of the Gantt chart for a single Task.
+ * We are ignoring 'pipeCount' in this fixed version, but keep it
+ * in the function signature to stay close to your original code.
+ */
+void taskRow(Task task, int pipeCount) 
+{
+    // Print the task name on the left (width 20 for alignment)
+    printf("| %-*s", TASK_COL_WIDTH, task.taskName);
+
+    // Print each month from 1..12
+    for (int i = 1; i <= 12; i++) 
+    {
+        printf("| ");
+        if (i >= task.startMonth && i <= task.endMonth)
+        {
+            printCenteredString("XXX", MONTH_COL_WIDTH - 1); // call function to calculate xxx placement
+        }
+        else
+        {
+            // Just fill with spaces
+            printf("%-*s", MONTH_COL_WIDTH - 1, "");
+        }
+    }
+    // Print the dependencies count on the far right
+    printf("|  %d\n", task.dependencies);
+
+    // Print a dotted line below each row
+    dottedLineHorizontal();
+    printf("\n");
+}
+
+/*
+ * userInput() returns the number of tasks that were created. 
+ * We fix the lines that remove the newline in the user's taskName.
+ */
+int userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS]) 
+{
     int userTasks = 0;
 
     // Welcome message
-    printf("Welcome to the Gantt Generator\n);
-    Would you like to use the test example or create your on Gantt from scratch ? (yes or no)\n");
-    fgets(ganttCreationChoice, sizeof(*ganttCreationChoice), stdin); // use fgets because i can specify how many characters to read int
+    printf("Welcome to the Gantt Generator\n");
+    printf("Would you like to use the test example or create your own Gantt from scratch? (yes or no)\n");
+    scanf("%s", ganttCreationChoice);
 
-    // If Yes
-    if (strcmp(ganttCreationChoice, "yes") == 0) {
-        // run function that creates template gantt display
-        printf("You decided to create a template");
+    // Strip trailing newline if any (though scanf usually won't leave one)
+    ganttCreationChoice[strcspn(ganttCreationChoice, "\n")] = '\0';
+
+    // If "yes" -> single test row
+    if (strcmp(ganttCreationChoice, "yes") == 0) 
+    {
+        printf("You decided to create a template.\n");
+
+        // Example test task
+        strcpy(taskArray[0].taskName, "Test Task");
+        taskArray[0].taskName[strcspn(taskArray[0].taskName, "\n")] = '\0';
+
+        taskArray[0].startMonth = 3;
+        taskArray[0].endMonth   = 4;
+        taskArray[0].dependencies = 2;
+
+        strcpy(taskArray[1].taskName, "Test Task 2");
+        taskArray[1].taskName[strcspn(taskArray[1].taskName, "\n")] = '\0';
+
+        taskArray[1].startMonth = 4;
+        taskArray[1].endMonth   = 5;
+        taskArray[1].dependencies = 6;
+
+        strcpy(taskArray[2].taskName, "Test Task 3");
+        taskArray[2].taskName[strcspn(taskArray[2].taskName, "\n")] = '\0';
+
+        taskArray[2].startMonth = 7;
+        taskArray[2].endMonth   = 2;
+        taskArray[2].dependencies = 3;
+
+        userTasks = 3;  // We only created one test task
     }
-    // else No
-    else {
-        // generate the clean display and promopt them for display
-        
-        // For now, let's pretend they didn't want a template
-        // 
-        printf("How many tasks would you like to add ? (1-10)\n");
-        scanf("%d ", &userTasks);
-
-        char taskName[100];
+    // If "no" -> let user add tasks
+    else if (strcmp(ganttCreationChoice, "no") == 0) 
+    {
+        printf("How many tasks would you like to add? (1-%d)\n", MAX_TASKS);
+        scanf("%d", &userTasks);
 
         // Validate the number of tasks.
-        if (userTasks < 1 || userTasks > MAX_TASKS) {
+        if (userTasks < 1 || userTasks > MAX_TASKS) 
+        {
             printf("User task amount is invalid, try again.\n");
-            return 1;
+            return 0; // no tasks
         }
 
-        else {
-            // for loop creates the tasks, but sets their name to be "nothing", so we can modify it later
-            for (int i = 0; i < userTasks; i++) {
-                printf("Please enter the task name of %d\n", i + 1);
-                if (fgets(taskName, sizeof(taskName), stdin) != NULL) {
-                    strcpy(taskArray[i].taskName, taskName);
-                    // TODO: might need to remove newline
-                    remove_newline_ch(taskarray[i]);
+        // Clear out leftover newline after scanf
+        getchar();
 
-                    // Ask about start-end month
-                    printf("Start month (1-12):\n");
-                    scanf("%d", &taskArray[i].startMonth);
+        // Now read each task
+        for (int i = 0; i < userTasks; i++) 
+        {
+            char taskName[100];
 
-                    // End month
-                    printf("End month (1-12):\n");
-                    scanf("%d", &taskArray[i].endMonth);
+            printf("Please enter the name of task %d:\n", i + 1);
+            if (fgets(taskName, sizeof(taskName), stdin) != NULL) 
+            {
+                // Remove trailing newline from the name
+                taskName[strcspn(taskName, "\n")] = '\0';
+                strcpy(taskArray[i].taskName, taskName);
 
-                    // Ask about dependency number
-                    printf("Enter how many dependencies this task has\n");
-                    scanf("%d", &taskArray[i].dependencies);
-                }
-                else {
-                    printf("Invalid answer, try again");
-                    return;
-                }
+                printf("Start month (1-12):\n");
+                scanf("%d", &taskArray[i].startMonth);
+
+                printf("End month (1-12):\n");
+                scanf("%d", &taskArray[i].endMonth);
+
+                printf("Enter how many dependencies this task has:\n");
+                scanf("%d", &taskArray[i].dependencies);
+
+                // Clear out leftover newline
+                getchar();
+            }
+            else 
+            {
+                printf("Invalid answer, try again.\n");
+                return 0;
             }
         }
     }
-}
-
-//Created function to remove newline, if you think its uncessary just copy, and delete function.
-void remove_newline_ch(char *line)
-{
-    int new_line = strlen(line) -1;
-    if (line[new_line] == '\n')
-        line[new_line] = '\0';
-}
-
-
-// make sure to ask user to edit tasks, probably do this in the function
-//Function regarding user requesting an edit, can change argument if needed.
-//Finish Off TODO:
-void EditTask(void)
-{
-    //to store users choice to edit or not
-    char choice[10];
-    	//Prompt
-    printf("If you wish to edit the Gantt please type ''edit''  /  If you wish to run a test, type ''test'' or to 
-    exit, type ''quit'' and then press enter to execute your option.");
-
-    scanf("%s", choice); //change to fgets
-
-    if (strcasecmp(choice, "edit")) //ignores case so we dont need to change to lower or upper
+    else 
     {
-        //Code regarding editing tasks will be in here
-        printf("Please enter the task name you wish to change exactly");
-        scanf();//change to fgets
+        printf("Invalid choice. Exiting.\n");
+    }
 
-        printf("Please enter the new task name or write its old one");
-        scanf(); //change to fgets
+    return userTasks;
+}
+
+/*
+ * ganttTemplate() prints the top horizontal line, 
+ * then prints the header row of months, and a dotted line below.
+ */
+void ganttTemplate() 
+{
+    // Make sure we have all 12 months, including May
+    char *month[12] = {
+        "January", "February", "March",  "April",   "May", 
+        "June",    "July",     "August", "September",
+        "October", "November", "December"
+    };
+
+    int monthSize = sizeof(month) / sizeof(month[0]); 
+
+    // Top line
+    lineHorizontal(); 
+    printf("\n");
+
+    printf("| %-*s", TASK_COL_WIDTH, "Task Name"); // Constant defined in gantt.h
+
+    // Print each month in the top row
+    for (int i = 0; i < monthSize; i++) 
+    {
+        topColumn(month[i]);
+    }
+    printf("|  Dependencies\n");
+
+    // Dotted line after the top header
+    dottedLineHorizontal(); 
+    printf("\n");
+}
+
+/*
+ * editTask() is just a placeholder for your future editing logic.
+ */
+void editTask()
+{
+    char choice[10];
+    printf("If you wish to edit the Gantt please type 'edit'.\n");
+    printf("If you wish to run a test, type 'test'.\n");
+    printf("To exit, type 'quit' and press enter.\n");
+
+    scanf("%s", choice);
+
+    // Example logic
+    if (strcasecmp(choice, "edit") == 0) 
+    {
+        printf("Please enter the task name you wish to change exactly:\n");
+        // ...
+        printf("Please enter the new task name:\n");
+        // ...
+    }
+    else if (strcasecmp(choice, "test") == 0)
+    {
+        // ...
+    }
+    else if (strcasecmp(choice, "quit") == 0)
+    {
+        printf("Quitting...\n");
     }
     else
     {
-        //Exits the function
-        return 0;
+        printf("Unrecognized choice.\n");
     }
-
-
 }
-// 
-
-

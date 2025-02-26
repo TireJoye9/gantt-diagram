@@ -1,28 +1,26 @@
-// header file
+#ifndef GANTT_H
+#define GANTT_H
 
-// Make sure that we don't have duplicate header files
-#ifndef GANTT_DISPLAY_H
-#define GANTT_DISPLAY_H
+#define MAX_TASKS 10
+#define TASK_COL_WIDTH 20
+#define MONTH_COL_WIDTH 15
 
-#define MAX_TASKS 10 // Change how many songs each artist has
-#define MAX_LENGTH 100 // Change how long each character can be
-
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
-
-// Struct to store song-artist pairs
+// Sample Task struct (adjust if needed)
 typedef struct {
-    // If you change above constants then it will have an effect here
-    char taskName[MAX_LENGTH];
+    char taskName[100];
     int startMonth;
     int endMonth;
     int dependencies;
-    int taskID; // might want to use this for later
-    // task (char (char/int), dependecy (int)
 } Task;
 
 // Function prototypes
-void userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS]);
+void dottedLineHorizontal(void);
+void lineHorizontal(void);
+void topColumn(char *month);
+void ganttTemplate(void);
+int userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS]);
+void editTask(void);
+void taskRow(Task task, int pipeCount);
+void printCenteredString(const char *text, int width);
 
-#endif // SORT_AND_SHUFFLE_H
+#endif
