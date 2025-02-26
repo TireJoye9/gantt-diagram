@@ -23,7 +23,4 @@ void editTask(void);
 void taskRow(Task task, int pipeCount);
 void printCenteredString(const char *text, int width);
 
-// Main function prototype if you want to declare it here (optional)
-int main(void);
-
 #endif
