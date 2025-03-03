@@ -4,10 +4,13 @@
 #include <string.h>
 #include <stdlib.h>
 
+#define MAX_LINE_LENGTH 110 // Called in for loop
+                            // Easier to change than loop iterations
+
 // Creates dotted line (horizontal) for chart
 void dottedLineHorizontal() 
 {
-    for (int i = 0; i < 106; i++)
+    for (int i = 0; i < MAX_LINE_LENGTH; i++)
     {
         printf("--");
     }
@@ -16,7 +19,7 @@ void dottedLineHorizontal()
 // Creates solid line (horizontal) for chart
 void lineHorizontal() 
 {
-    for (int i = 0; i < 106; i++)
+    for (int i = 0; i < MAX_LINE_LENGTH; i++)
     {
         printf("__");
     }
@@ -80,8 +83,10 @@ void printCenteredString(const char *text, int width)
  * taskRow() prints one row of the Gantt chart for a single Task.
  * We are ignoring 'pipeCount' in this fixed version, but keep it
  * in the function signature to stay close to your original code.
+ *
+ * CALLED: main.c
  */
-void taskRow(Task task, int pipeCount) 
+void taskRow(Task task)
 {
     // Print the task name on the left (width 20 for alignment)
     printf("| %-*s", TASK_COL_WIDTH, task.taskName);
@@ -101,11 +106,77 @@ void taskRow(Task task, int pipeCount)
         }
     }
     // Print the dependencies count on the far right
-    printf("|  %d\n", task.dependencies);
+    printf("| ");
+    for (int i = 0; i < task.dependenciesCount; i++) {
+        printf("%d ", task.dependencies[i]);
+    }
+    printf("\n");
 
     // Print a dotted line below each row
     dottedLineHorizontal();
     printf("\n");
+}
+
+/*
+ * createTask asks user for input so i can call this around the program
+ * taskArray - list of all tasks
+ * userTasks - how many tasks the user wants
+ */
+void createTask(Task taskArray[MAX_TASKS], int userTasks) {
+    // Now read each task
+    for (int i = 0; i < userTasks; i++)
+    {
+        char taskName[100];
+
+        printf("Please enter the name of task %d:\n", i + 1);
+
+        if (fgets(taskName, sizeof(taskName), stdin) != NULL)
+        {
+            // Remove trailing newline from the name
+            taskName[strcspn(taskName, "\n")] = '\0';
+            strcpy(taskArray[i].taskName, taskName);
+
+            printf("Start month (1-12):\n");
+            scanf("%d", &taskArray[i].startMonth);
+
+            printf("End month (1-12):\n");
+            scanf("%d", &taskArray[i].endMonth);
+
+            printf("Enter how many dependencies this task has:\n");
+            scanf("%d", &taskArray[i].dependenciesCount);
+
+            // If this is first task and dependenciesCount > 0, prompt them
+            if (taskArray[i].dependenciesCount > 0 && i == 0) {
+                printf("You cannot add dependencies after not creating tasks\n");
+            }
+
+            else {
+                // for loop that stores dependencies inside
+                for (int j = 0; j < taskArray[i].dependenciesCount; j++) { // make it j because of outter loop
+                    int dependent;
+                    printf("Enter dependent task\n");
+                    scanf("%d", &dependent);
+
+                    // Ensure the dependency is a valid previous task
+                    if (dependent < 1 || dependent > i) {
+                        printf("Invalid dependency! Must be a previous task.\n");
+                        j--;  // Re-enter this dependency
+                        continue;
+                    }
+
+                    // now put the dependent in the list
+                    taskArray[i].dependencies[j] = dependent;
+                }
+            }
+
+            // Clear out leftover newline
+            getchar();
+        }
+        else {
+            printf("Invalid answer, try again.\n");
+            return;
+        }
+    }
 }
 
 /*
@@ -135,21 +206,24 @@ int userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS])
 
         taskArray[0].startMonth = 3;
         taskArray[0].endMonth   = 4;
-        taskArray[0].dependencies = 2;
+        // Set the dependencies arr
+        taskArray[0].dependencies[0] = 1;
+        taskArray[0].dependencies[2] = 2;
 
         strcpy(taskArray[1].taskName, "Test Task 2");
         taskArray[1].taskName[strcspn(taskArray[1].taskName, "\n")] = '\0';
 
         taskArray[1].startMonth = 4;
         taskArray[1].endMonth   = 5;
-        taskArray[1].dependencies = 6;
+        taskArray[1].dependencies[0] = 2;
+        taskArray[1].dependencies[2] = 3;
 
         strcpy(taskArray[2].taskName, "Test Task 3");
         taskArray[2].taskName[strcspn(taskArray[2].taskName, "\n")] = '\0';
 
         taskArray[2].startMonth = 7;
         taskArray[2].endMonth   = 2;
-        taskArray[2].dependencies = 3;
+        // This test has no dependencies
 
         userTasks = 3;  // We only created one test task
     }
@@ -169,36 +243,7 @@ int userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS])
         // Clear out leftover newline after scanf
         getchar();
 
-        // Now read each task
-        for (int i = 0; i < userTasks; i++) 
-        {
-            char taskName[100];
-
-            printf("Please enter the name of task %d:\n", i + 1);
-            if (fgets(taskName, sizeof(taskName), stdin) != NULL) 
-            {
-                // Remove trailing newline from the name
-                taskName[strcspn(taskName, "\n")] = '\0';
-                strcpy(taskArray[i].taskName, taskName);
-
-                printf("Start month (1-12):\n");
-                scanf("%d", &taskArray[i].startMonth);
-
-                printf("End month (1-12):\n");
-                scanf("%d", &taskArray[i].endMonth);
-
-                printf("Enter how many dependencies this task has:\n");
-                scanf("%d", &taskArray[i].dependencies);
-
-                // Clear out leftover newline
-                getchar();
-            }
-            else 
-            {
-                printf("Invalid answer, try again.\n");
-                return 0;
-            }
-        }
+        createTask(taskArray, userTasks); // Function to get the tasks
     }
     else 
     {

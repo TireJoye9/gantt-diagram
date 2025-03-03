@@ -10,7 +10,8 @@ typedef struct {
     char taskName[100];
     int startMonth;
     int endMonth;
-    int dependencies;
+    int dependenciesCount; // Contains value of how many dependencies user entered
+    int dependencies[MAX_TASKS]; // make arr of dependencies
 } Task;
 
 // Function prototypes
@@ -20,7 +21,7 @@ void topColumn(char *month);
 void ganttTemplate(void);
 int userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS]);
 void editTask(void);
-void taskRow(Task task, int pipeCount);
+void taskRow(Task task);
 void printCenteredString(const char *text, int width);
 
 #endif

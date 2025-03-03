@@ -31,7 +31,7 @@ int main(void)
     for (int i = 0; i < userTasks; i++)
     {
         // pass 0 as pipeCount to stay consistent with your function signature
-        taskRow(taskArray[i], 0);
+        taskRow(taskArray[i]);
     }
 
     // 4) Optionally let user edit tasks
