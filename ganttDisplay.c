@@ -7,7 +7,7 @@
 // Creates dotted line (horizontal) for chart
 void dottedLineHorizontal() 
 {
-    for (int i = 0; i < 102; i++) 
+    for (int i = 0; i < 106; i++)
     {
         printf("--");
     }
@@ -16,7 +16,7 @@ void dottedLineHorizontal()
 // Creates solid line (horizontal) for chart
 void lineHorizontal() 
 {
-    for (int i = 0; i < 102; i++)
+    for (int i = 0; i < 106; i++)
     {
         printf("__");
     }
@@ -29,7 +29,8 @@ void lineHorizontal()
 void topColumn(char *month)
 {
     // Keep spacing as you had it
-    printf("   |   %s ", month);
+    printf("|");
+    printCenteredString(month, MONTH_COL_WIDTH - 1);
 }
 
 #include <stdio.h>
@@ -88,7 +89,7 @@ void taskRow(Task task, int pipeCount)
     // Print each month from 1..12
     for (int i = 1; i <= 12; i++) 
     {
-        printf("| ");
+        printf("|");
         if (i >= task.startMonth && i <= task.endMonth)
         {
             printCenteredString("XXX", MONTH_COL_WIDTH - 1); // call function to calculate xxx placement
