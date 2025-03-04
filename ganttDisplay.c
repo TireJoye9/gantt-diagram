@@ -1,8 +1,11 @@
 // gantt.c
+#include <stdbool.h>
+
 #include "gantt.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 #define MAX_LINE_LENGTH 110 // Called in for loop
                             // Easier to change than loop iterations
@@ -146,28 +149,28 @@ void createTask(Task taskArray[MAX_TASKS], int userTasks) {
             scanf("%d", &taskArray[i].dependenciesCount);
 
             // If this is first task and dependenciesCount > 0, prompt them
-            if (taskArray[i].dependenciesCount > 0 && i == 0) {
-                printf("You cannot add dependencies after not creating tasks\n");
-            }
+            // if (taskArray[i].dependenciesCount > 0 && i == 0) {
+            //     printf("You cannot add dependencies after not creating tasks\n");
+            // }
 
-            else {
+            //else {
                 // for loop that stores dependencies inside
                 for (int j = 0; j < taskArray[i].dependenciesCount; j++) { // make it j because of outter loop
                     int dependent;
-                    printf("Enter dependent task\n");
+                    printf("Enter dependent task no. (%d), note, first task is represented by pressing 1\n", j + 1);
                     scanf("%d", &dependent);
 
                     // Ensure the dependency is a valid previous task
-                    if (dependent < 1 || dependent > i) {
-                        printf("Invalid dependency! Must be a previous task.\n");
-                        j--;  // Re-enter this dependency
-                        continue;
-                    }
+                    // if (dependent < 0 || dependent > i) {
+                    //     printf("Invalid dependency! Must be a previous task.\n");
+                    //     j--;  // Re-enter this dependency
+                    //     continue;
+                    // }
 
                     // now put the dependent in the list
                     taskArray[i].dependencies[j] = dependent;
                 }
-            }
+            // }
 
             // Clear out leftover newline
             getchar();
@@ -179,12 +182,93 @@ void createTask(Task taskArray[MAX_TASKS], int userTasks) {
     }
 }
 
+// Helper function that performs DFS on the dependency graph starting from taskIndex.
+// visited[] marks tasks that are fully processed.
+// curr[] marks tasks in the current recursion stack.
+int checkCycle(int taskIndex, int visited[], int curr[], Task taskArray[]) {
+    // If the task is already in the current recursion stack, we've found a cycle.
+    if (curr[taskIndex] == 1) {
+        return 1;
+    }
+
+    // If the task has been fully visited before, no need to check it again.
+    if (visited[taskIndex] == 1) {
+        return 0;
+    }
+
+    // Mark this task as visited and add it to the current recursion stack.
+    visited[taskIndex] = 1;
+    curr[taskIndex] = 1;
+
+    // Loop through all dependencies for the current task.
+    for (int j = 0; j < taskArray[taskIndex].dependenciesCount; j++) {
+        // Correctly obtain the dependency index.
+        // Assuming dependencies are stored as 1-indexed values, convert them to 0-index.
+        int depIndex = taskArray[taskIndex].dependencies[j] - 1;
+
+        // Validate the dependency index to avoid out-of-bound errors.
+        if (depIndex < 0 || depIndex >= MAX_TASKS) {
+            printf("Invalid dependency index for task %d\n", taskIndex + 1);
+            continue;
+        }
+
+        // Recursively check the dependency.
+        if (checkCycle(depIndex, visited, curr, taskArray)) {
+            // Optionally, print the dependency chain information.
+            printf("Cycle detected at task %d (dependency of task %d)\n", depIndex + 1, taskIndex + 1);
+            return 1;
+        }
+    }
+
+    // Remove the task from the recursion stack before returning.
+    curr[taskIndex] = 0;
+    return 0;
+}
+
+
+/*
+ * checkCircularDependencies()
+ * This function is responsible for checking if we have a dependency when
+ * the user wants to add dependencies
+ * to work on this, we need to traverse through all the dependencies
+ *
+ * taskArray - collection of tasks
+ * taskCount - how many tasks user created
+*  NOTE: we print the task name and NOT the raw dependencies
+// Also, I don't agree with representing the tasks on index 0, it isn't user friendly
+// When we prompt them to choose an index, we assume that their first task is task 1
+return type is int (simulating bool, so instead of bool we return int)
+ */
+int checkCircularDependencies(Task taskArray[MAX_TASKS], int taskCount) {
+    int visited[taskCount];
+    int curr[taskCount];
+
+    // Initialize both arrays to 0.
+    for (int i = 0; i < taskCount; i++) {
+        visited[i] = 0;
+        curr[i] = 0;
+    }
+
+    // Check each task for cycles.
+    for (int i = 0; i < taskCount; i++) {
+        if (checkCycle(i, visited, curr, taskArray)) {
+            printf("Circular dependency found starting at task %d.\n", i + 1);
+            return 1;
+        }
+    }
+
+    printf("No circular dependencies detected.\n");
+    return 0;
+}
+
+
 /*
  * userInput() returns the number of tasks that were created. 
  * We fix the lines that remove the newline in the user's taskName.
  */
-int userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS]) 
+int userInput(Task taskArray[MAX_TASKS])
 {
+    char ganttCreationChoice[100];
     int userTasks = 0;
 
     // Welcome message
@@ -234,11 +318,11 @@ int userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS])
         scanf("%d", &userTasks);
 
         // Validate the number of tasks.
-        if (userTasks < 1 || userTasks > MAX_TASKS) 
-        {
-            printf("User task amount is invalid, try again.\n");
-            return 0; // no tasks
-        }
+        // if (userTasks < 1 || userTasks > MAX_TASKS)
+        // {
+        //     printf("User task amount is invalid, try again.\n");
+        //     return 0; // no tasks
+        // }
 
         // Clear out leftover newline after scanf
         getchar();

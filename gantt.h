@@ -19,9 +19,10 @@ void dottedLineHorizontal(void);
 void lineHorizontal(void);
 void topColumn(char *month);
 void ganttTemplate(void);
-int userInput(char ganttCreationChoice[100], Task taskArray[MAX_TASKS]);
+int userInput(Task taskArray[MAX_TASKS]);
 void editTask(void);
 void taskRow(Task task);
 void printCenteredString(const char *text, int width);
+int checkCircularDependencies(Task taskArray[MAX_TASKS], int taskCount); // circulr dependency function
 
 #endif
