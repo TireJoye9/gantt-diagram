@@ -308,6 +308,7 @@ int userInput(Task taskArray[MAX_TASKS])
         taskArray[2].startMonth = 7;
         taskArray[2].endMonth   = 2;
         // This test has no dependencies
+        taskArray[2].dependencies[0] = 0;
 
         userTasks = 3;  // We only created one test task
     }
@@ -373,33 +374,78 @@ void ganttTemplate()
 /*
  * editTask() is just a placeholder for your future editing logic.
  */
-void editTask()
+
+/*
+ * editTask() is just a placeholder for your future editing logic.
+ */
+
+void editTask(Task taskArray[], int taskCount)
 {
     char choice[10];
+    char task_i_want_to_edit[100];
+    char new_task[100];
+    bool TaskFound = false; //check if word is found with tasks, if not we will keep asking user to input task until they exit or task is found
+
     printf("If you wish to edit the Gantt please type 'edit'.\n");
     printf("If you wish to run a test, type 'test'.\n");
     printf("To exit, type 'quit' and press enter.\n");
 
-    scanf("%s", choice);
+    scanf("%s", choice); //99 used to prevent potential buffer overflows
+
 
     // Example logic
-    if (strcasecmp(choice, "edit") == 0) 
-    {
-        printf("Please enter the task name you wish to change exactly:\n");
-        // ...
-        printf("Please enter the new task name:\n");
-        // ...
-    }
-    else if (strcasecmp(choice, "test") == 0)
-    {
-        // ...
-    }
-    else if (strcasecmp(choice, "quit") == 0)
-    {
-        printf("Quitting...\n");
-    }
-    else
-    {
-        printf("Unrecognized choice.\n");
+    while (true) {
+        if (strcasecmp(choice, "edit") == 0)
+        {
+            printf("Please enter the task name you wish to change exactly:\n");
+            scanf("%99s", task_i_want_to_edit); //sticking with scanf for taking the input as there is no need for fgets as we dont have to inlcude whitespace
+            //Use for loop to iterate over tasks to find the one thats the same, then overwrite.
+            for (int i = 0; i < taskCount; i++)
+            {
+                if (strcasecmp(task_i_want_to_edit, taskArray[i].taskName) == 0)
+                {
+                    TaskFound = true;
+
+                    printf("Please enter the new task name or write its old one:\n");
+                    scanf("%99s", new_task); //stores new name for array or same
+                    strcpy(taskArray[i].taskName, new_task); // overwrites taskname in array to our new task name
+
+                    //exact same asa your previous code above, just asks again questions
+                    printf("Start month (1-12):\n");
+                    scanf("%d", &taskArray[i].startMonth);
+
+                    printf("End month (1-12):\n");
+                    scanf("%d", &taskArray[i].endMonth);
+
+                    printf("Enter how many dependencies this task has:\n");
+                    scanf("%d", &taskArray[i].dependencies);
+
+                    printf("Task updated successfully!\n");
+                    return;
+
+                }
+            }
+
+            if (TaskFound == false)
+            {
+                printf("Task does not exist.\n");
+            }
+        }
+        else if (strcasecmp(choice, "test") == 0)
+        {
+            // ...
+        }
+        else if (strcasecmp(choice, "quit") == 0)
+        {
+            printf("Quitting...\n");
+            return;
+        }
+        else
+        {
+            printf("Unrecognized choice.\n");
+        }
     }
 }
+
+
+

@@ -20,9 +20,8 @@ void lineHorizontal(void);
 void topColumn(char *month);
 void ganttTemplate(void);
 int userInput(Task taskArray[MAX_TASKS]);
-void editTask(void);
+void editTask(Task taskArray[], int taskCount);
 void taskRow(Task task);
 void printCenteredString(const char *text, int width);
 int checkCircularDependencies(Task taskArray[MAX_TASKS], int taskCount); // circulr dependency function
-t
 #endif

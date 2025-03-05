@@ -9,4 +9,3 @@ add_executable(assignment2gnattdiagram_Tire_2
         gantt.h
         ganttDisplay.c
         main.c)
-
