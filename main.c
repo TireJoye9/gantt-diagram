@@ -38,7 +38,7 @@ int main(void)
     printf("Value of circDep is %d\n", circDep);
 
     // 4) Optionally let user edit tasks
-    //editTask();
+    editTask(taskArray, taskCount);
 
     return 0;
 }
