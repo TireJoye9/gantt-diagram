@@ -30,11 +30,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="118b4c9d-7932-4584-b3a4-6a2151303786" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vscode/settings.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/gantt.h" beforeDir="false" afterPath="$PROJECT_DIR$/gantt.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ganttDisplay.c" beforeDir="false" afterPath="$PROJECT_DIR$/ganttDisplay.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/main.c" beforeDir="false" afterPath="$PROJECT_DIR$/main.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -136,7 +132,7 @@
       <workItem from="1741079066990" duration="310000" />
       <workItem from="1741098904137" duration="415000" />
       <workItem from="1741099329169" duration="101000" />
-      <workItem from="1741099445455" duration="7407000" />
+      <workItem from="1741099445455" duration="8839000" />
     </task>
     <servers />
   </component>
@@ -166,11 +162,6 @@
           <url>file://$PROJECT_DIR$/ganttDisplay.c</url>
           <line>37</line>
           <option name="timeStamp" value="1" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/ganttDisplay.c</url>
-          <line>241</line>
-          <option name="timeStamp" value="2" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
