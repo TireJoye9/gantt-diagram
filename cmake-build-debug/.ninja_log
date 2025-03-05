@@ -1,2 +1,4 @@
 # ninja log v6
-176	374	7627289169087649	assignment2gnattdiagram_Tire__1_.exe	8f7c71fa4d1c1ebf
+2	35	1741127793219964755	CMakeFiles/assignment2gnattdiagram_Tire_2.dir/main.c.o	acf443671a4d81ec
+3	166	1741128261072778826	CMakeFiles/assignment2gnattdiagram_Tire_2.dir/ganttDisplay.c.o	f3d0ab6548184f57
+166	265	1741128261236623891	assignment2gnattdiagram_Tire_2	39d72c03620e0323

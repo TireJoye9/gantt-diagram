@@ -19,23 +19,26 @@ int main(void)
 {
     // We assume you have #define MAX_TASKS 10 in gantt.h
     Task taskArray[MAX_TASKS];
-    char ganttCreationChoice[100];
 
     // 1) Gather user input
-    int userTasks = userInput(ganttCreationChoice, taskArray);
+    int taskCount = userInput(taskArray); // removed extra parameter so its within function
 
     // 2) Print the Gantt header
     ganttTemplate();
 
     // 3) Print each task row
-    for (int i = 0; i < userTasks; i++)
+    for (int i = 0; i < taskCount; i++)
     {
         // pass 0 as pipeCount to stay consistent with your function signature
-        taskRow(taskArray[i], 0);
+        taskRow(taskArray[i]);
     }
 
+    int circDep = 0; // means we don't have circular dependency
+    circDep = checkCircularDependencies(taskArray, taskCount);
+    printf("Value of circDep is %d\n", circDep);
+
     // 4) Optionally let user edit tasks
-    editTask();
+    //editTask();
 
     return 0;
 }
