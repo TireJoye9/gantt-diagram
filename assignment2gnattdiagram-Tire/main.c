@@ -1,5 +1,6 @@
 #include "gantt.h"
 #include <stdio.h>
+#include <strings.h>
 
 
 //created enum so we can refer to months as integers from 1 - 12.
@@ -22,7 +23,7 @@ int main(void)
     char ganttCreationChoice[100];
 
     // 1) Gather user input
-    int userTasks = userInput(ganttCreationChoice, taskArray);
+    int userTasks = userInput(taskArray);
 
     // 2) Print the Gantt header
     ganttTemplate();
@@ -31,19 +32,26 @@ int main(void)
     for (int i = 0; i < userTasks; i++)
     {
         // pass 0 as pipeCount to stay consistent with your function signature
-        taskRow(taskArray[i], 0);
+        taskRow(taskArray[i]);
     }
+
 
     // 4) Optionally let user edit tasks
-    editTask(taskArray, userTasks);
+    char choice[10]; //so we can determine if user enters edit, if they do we will print out gantt again at the end
+    editTask_test_quit(taskArray, userTasks, choice);
 
-    ganttTemplate();
+    if (strcasecmp(choice, "edit") == 0) {
+        ganttTemplate();
 
-    for (int i = 0; i < userTasks; i++)
-    {
-        // pass 0 as pipeCount to stay consistent with your function signature
-        taskRow(taskArray[i], 0);
+        for (int i = 0; i < userTasks; i++)
+        {
+            // pass 0 as pipeCount to stay consistent with your function signature
+            taskRow(taskArray[i]);
+        }
+
     }
+
+
 
 
 
