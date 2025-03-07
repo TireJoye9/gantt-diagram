@@ -3,6 +3,8 @@
 #include <strings.h>
 
 
+
+
 //created enum so we can refer to months as integers from 1 - 12.
 enum Months {January = 1, February, March,April,May,July, August, September, October,November, December};
 
@@ -36,11 +38,18 @@ int main(void)
     }
 
 
+
     // 4) Optionally let user edit tasks
     char choice[10]; //so we can determine if user enters edit, if they do we will print out gantt again at the end
     editTask_test_quit(taskArray, userTasks, choice);
 
     if (strcasecmp(choice, "edit") == 0) {
+
+        for (int i = 0; i < 100; i++) {
+            printf("\n"); //acts a psedudo clear screen
+        }
+
+
         ganttTemplate();
 
         for (int i = 0; i < userTasks; i++)
@@ -49,6 +58,15 @@ int main(void)
             taskRow(taskArray[i]);
         }
 
+    }
+    else if (strcasecmp(choice, "test") == 0) {
+        int circDep = 0; // means we don't have circular dependency
+        circDep = checkCircularDependencies(taskArray, userTasks);
+        printf("Value of circDep is %d\n", circDep);
+    }
+
+    else  {
+        printf("Unrecognized choice\n");
     }
 
 

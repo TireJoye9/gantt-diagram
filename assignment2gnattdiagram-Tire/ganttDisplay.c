@@ -39,8 +39,6 @@ void topColumn(char *month)
     printCenteredString(month, MONTH_COL_WIDTH - 1);
 }
 
-#include <stdio.h>
-#include <string.h>
 
 /*
  * printCenteredString:
@@ -374,8 +372,7 @@ void ganttTemplate()
 /*
  * editTask() is just a placeholder for your future editing logic.
  */
-void editTask_test_quit(Task taskArray[], int taskCount, char choice[])
-{
+void editTask_test_quit(Task taskArray[], int taskCount, char choice[]) {
     char task_i_want_to_edit[100];
     char new_task[100];
     char choice_to_continue_editing[10];
@@ -385,12 +382,10 @@ void editTask_test_quit(Task taskArray[], int taskCount, char choice[])
     printf("To exit, type 'quit' and press enter.\n");
 
     scanf("%s", choice);
-
-
-    // Example logic
+    //While loop that repeatedly ask user if they want to continue editing gantt
     while (true) {
 
-
+        bool task_found = false; //Flag to check if task typed in was found in our list of tasks
 
         if (strcasecmp(choice, "edit") == 0)
         {
@@ -401,6 +396,7 @@ void editTask_test_quit(Task taskArray[], int taskCount, char choice[])
             {
                 if (strcasecmp(task_i_want_to_edit, taskArray[i].taskName) == 0)
                 {
+                    task_found = true;
 
                     printf("Please enter the new task name or write its old one:\n");
                     scanf("%99s", new_task); //stores new name for array or same
@@ -426,32 +422,29 @@ void editTask_test_quit(Task taskArray[], int taskCount, char choice[])
                     }
                     else if (strcasecmp(choice_to_continue_editing, "Yes") == 0)
                     {
-                        continue;
+                        break;
                     }
 
 
-
-
                 }
-                else
-                {
-                    printf("Unrecognized choice.\n");
-                    break;
-                }
-
-
 
             }
 
         }
 
-        else if (strcasecmp(choice, "test") == 0) {
+        if (strcasecmp(choice, "test") == 0) {
             return;
         }
+
+        else if (!task_found) {
+            printf("Unrecognized choice. Exiting.\n");
+        }
+
         else if (strcasecmp(choice, "quit") == 0) {
             printf("quitting...\n");
             return;
         }
     }
 }
+
 
