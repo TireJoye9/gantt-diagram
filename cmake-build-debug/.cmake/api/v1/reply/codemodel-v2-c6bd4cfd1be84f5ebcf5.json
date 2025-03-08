@@ -1,0 +1,60 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"jsonFile" : "directory-.-Debug-f5ebdc15457944623624.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.30"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "assignment2gnattdiagram_Tire__1_",
+					"targetIndexes" : 
+					[
+						0
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "assignment2gnattdiagram_Tire__1_::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-assignment2gnattdiagram_Tire__1_-Debug-b3f8efb545a87f2fb7ee.json",
+					"name" : "assignment2gnattdiagram_Tire__1_",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/Users/comicmaster/Desktop/assignment2gnattdiagram-Tire 2/cmake-build-debug",
+		"source" : "/Users/comicmaster/Desktop/assignment2gnattdiagram-Tire 2"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 7
+	}
+}

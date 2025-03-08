@@ -11,7 +11,7 @@
                             // Easier to change than loop iterations
 
 // Creates dotted line (horizontal) for chart
-void dottedLineHorizontal() 
+void dottedLineHorizontal()
 {
     for (int i = 0; i < MAX_LINE_LENGTH; i++)
     {
@@ -20,7 +20,7 @@ void dottedLineHorizontal()
 }
 
 // Creates solid line (horizontal) for chart
-void lineHorizontal() 
+void lineHorizontal()
 {
     for (int i = 0; i < MAX_LINE_LENGTH; i++)
     {
@@ -39,8 +39,6 @@ void topColumn(char *month)
     printCenteredString(month, MONTH_COL_WIDTH - 1);
 }
 
-#include <stdio.h>
-#include <string.h>
 
 /*
  * printCenteredString:
@@ -48,16 +46,14 @@ void topColumn(char *month)
  *   centered with spaces on left and right.
  *   If text is longer than width, we truncate it.
  */
-
-// This function is responsible for printing the task name and adding "equal" spacing
-// depending on the name of the task
 void printCenteredString(const char *text, int width)
 {
     int len = strlen(text); // Grab length of string
 
-    // If text is bigger than (or exactly) the column width, just print it without maths
+    // If text is bigger than (or exactly) the column width, just print it
     if (len >= width) {
         printf("%.*s", width, text); // print up to 'width' chars
+                                    // Star notation takes total characters to print
         return;
     }
 
@@ -95,7 +91,7 @@ void taskRow(Task task)
     printf("| %-*s", TASK_COL_WIDTH, task.taskName);
 
     // Print each month from 1..12
-    for (int i = 1; i <= 12; i++) 
+    for (int i = 1; i <= 12; i++)
     {
         printf("|");
         if (i >= task.startMonth && i <= task.endMonth)
@@ -131,7 +127,7 @@ void createTask(Task taskArray[MAX_TASKS], int userTasks) {
     {
         char taskName[100];
 
-        printf("Please enter the name of task %d:\n", i + 1);
+        printf("Please enter the name of task %d (use _ as spaces):\n", i + 1);
 
         if (fgets(taskName, sizeof(taskName), stdin) != NULL)
         {
@@ -148,29 +144,18 @@ void createTask(Task taskArray[MAX_TASKS], int userTasks) {
             printf("Enter how many dependencies this task has:\n");
             scanf("%d", &taskArray[i].dependenciesCount);
 
-            // If this is first task and dependenciesCount > 0, prompt them
-            // if (taskArray[i].dependenciesCount > 0 && i == 0) {
-            //     printf("You cannot add dependencies after not creating tasks\n");
-            // }
+            // for loop that stores dependencies inside
+            for (int j = 0; j < taskArray[i].dependenciesCount; j++) { // make it j because of outter loop
+                int dependent;
+                printf("Enter dependent task no. (%d), note, first task is represented by pressing 1\n", j + 1);
+                scanf("%d", &dependent);
 
-            //else {
-                // for loop that stores dependencies inside
-                for (int j = 0; j < taskArray[i].dependenciesCount; j++) { // make it j because of outter loop
-                    int dependent;
-                    printf("Enter dependent task no. (%d), note, first task is represented by pressing 1\n", j + 1);
-                    scanf("%d", &dependent);
+                // now put the dependent in the list
+                taskArray[i].dependencies[j] = dependent;
+            }
 
-                    // Ensure the dependency is a valid previous task
-                    // if (dependent < 0 || dependent > i) {
-                    //     printf("Invalid dependency! Must be a previous task.\n");
-                    //     j--;  // Re-enter this dependency
-                    //     continue;
-                    // }
-
-                    // now put the dependent in the list
-                    taskArray[i].dependencies[j] = dependent;
-                }
-            // }
+            // mark ID
+            taskArray[i].taskID = i + 1; // +1 for shifting index
 
             // Clear out leftover newline
             getchar();
@@ -182,88 +167,71 @@ void createTask(Task taskArray[MAX_TASKS], int userTasks) {
     }
 }
 
-// Helper function that performs DFS on the dependency graph starting from taskIndex.
-// visited[] marks tasks that are fully processed.
-// curr[] marks tasks in the current recursion stack.
-int checkCycle(int taskIndex, int visited[], int curr[], Task taskArray[]) {
-    // If the task is already in the current recursion stack, we've found a cycle.
-    if (curr[taskIndex] == 1) {
-        return 1;
-    }
 
-    // If the task has been fully visited before, no need to check it again.
-    if (visited[taskIndex] == 1) {
-        return 0;
-    }
+/*
+ * taskArray - collection of tasks
+ * taskIndex - what task we're currently looking at in the taskArray
+ * taskSize - what's the size of the task array
+ */
+int checkCycle(Task taskArray[MAX_TASKS], int taskIndex , int visited[], int taskSize) {
+    /*
+     * DEPENDENCY LEGEND
+     * 0 = haven't seen this task
+     * 1 = we've seen this task before (DEPENDENCY!)
+     * 2 = task processed
+     */
 
-    // Mark this task as visited and add it to the current recursion stack.
+
+    // Set current task to 1
     visited[taskIndex] = 1;
-    curr[taskIndex] = 1;
+    printf("%d -> ", taskArray[taskIndex].taskID);
 
     // Loop through all dependencies for the current task.
     for (int j = 0; j < taskArray[taskIndex].dependenciesCount; j++) {
-        // Correctly obtain the dependency index.
-        // Assuming dependencies are stored as 1-indexed values, convert them to 0-index.
+        // convert dependencies to 0-index because of for loop
         int depIndex = taskArray[taskIndex].dependencies[j] - 1;
 
-        // Validate the dependency index to avoid out-of-bound errors.
-        if (depIndex < 0 || depIndex >= MAX_TASKS) {
-            printf("Invalid dependency index for task %d\n", taskIndex + 1);
-            continue;
+        // if we haven't seen this dependency before
+        if (visited[depIndex] == 0) {
+            // if we have a dependency
+            if (checkCycle(taskArray, depIndex, visited, taskSize)) {
+                return 1;
+            }
         }
-
-        // Recursively check the dependency.
-        if (checkCycle(depIndex, visited, curr, taskArray)) {
-            // Optionally, print the dependency chain information.
-            printf("Cycle detected at task %d (dependency of task %d)\n", depIndex + 1, taskIndex + 1);
-            return 1;
+        // if we've seen this task before, we have a dependency
+        else if (visited[depIndex] == 1) {
+            printf("Cycle detected at task %d\n", taskArray[taskIndex].taskID);
         }
     }
 
-    // Remove the task from the recursion stack before returning.
-    curr[taskIndex] = 0;
+    // Mark the task as fully processed
+    visited[taskIndex] = 2;
     return 0;
 }
-
-
 /*
- * checkCircularDependencies()
- * This function is responsible for checking if we have a dependency when
- * the user wants to add dependencies
- * to work on this, we need to traverse through all the dependencies
- *
  * taskArray - collection of tasks
- * taskCount - how many tasks user created
-*  NOTE: we print the task name and NOT the raw dependencies
-// Also, I don't agree with representing the tasks on index 0, it isn't user friendly
-// When we prompt them to choose an index, we assume that their first task is task 1
-return type is int (simulating bool, so instead of bool we return int)
+ * taskSize - how many tasks user created
  */
-int checkCircularDependencies(Task taskArray[MAX_TASKS], int taskCount) {
-    int visited[taskCount];
-    int curr[taskCount];
-
-    // Initialize both arrays to 0.
-    for (int i = 0; i < taskCount; i++) {
-        visited[i] = 0;
-        curr[i] = 0;
-    }
+void printCircularDependencies(Task taskArray[MAX_TASKS], int taskSize) {
+    int visited[MAX_TASKS] = {0};
 
     // Check each task for cycles.
-    for (int i = 0; i < taskCount; i++) {
-        if (checkCycle(i, visited, curr, taskArray)) {
-            printf("Circular dependency found starting at task %d.\n", i + 1);
-            return 1;
+    for (int i = 0; i < taskSize; i++) {
+        // If our index hasn't been seen before
+        if (visited[i] == 0) {
+            // If our check cycle returns a 1 (circular dependency)
+            if (checkCycle(taskArray, i, visited, taskSize)) {
+                printf("\nCircular dependency found starting at task %d.\n", i + 1);
+                return;
+            }
         }
     }
-
-    printf("No circular dependencies detected.\n");
-    return 0;
 }
 
 
+
 /*
- * userInput() returns the number of tasks that were created. 
+ * userInput() returns the number of tasks that were created.
  * We fix the lines that remove the newline in the user's taskName.
  */
 int userInput(Task taskArray[MAX_TASKS])
@@ -280,12 +248,12 @@ int userInput(Task taskArray[MAX_TASKS])
     ganttCreationChoice[strcspn(ganttCreationChoice, "\n")] = '\0';
 
     // If "yes" -> single test row
-    if (strcmp(ganttCreationChoice, "yes") == 0) 
+    if (strcmp(ganttCreationChoice, "yes") == 0)
     {
         printf("You decided to create a template.\n");
 
         // Example test task
-        strcpy(taskArray[0].taskName, "Test Task");
+        strcpy(taskArray[0].taskName, "Test_Task");
         taskArray[0].taskName[strcspn(taskArray[0].taskName, "\n")] = '\0';
 
         taskArray[0].startMonth = 3;
@@ -294,7 +262,7 @@ int userInput(Task taskArray[MAX_TASKS])
         taskArray[0].dependencies[0] = 1;
         taskArray[0].dependencies[2] = 2;
 
-        strcpy(taskArray[1].taskName, "Test Task 2");
+        strcpy(taskArray[1].taskName, "Test_Task_2");
         taskArray[1].taskName[strcspn(taskArray[1].taskName, "\n")] = '\0';
 
         taskArray[1].startMonth = 4;
@@ -302,7 +270,7 @@ int userInput(Task taskArray[MAX_TASKS])
         taskArray[1].dependencies[0] = 2;
         taskArray[1].dependencies[2] = 3;
 
-        strcpy(taskArray[2].taskName, "Test Task 3");
+        strcpy(taskArray[2].taskName, "Test_Task_3");
         taskArray[2].taskName[strcspn(taskArray[2].taskName, "\n")] = '\0';
 
         taskArray[2].startMonth = 7;
@@ -313,17 +281,10 @@ int userInput(Task taskArray[MAX_TASKS])
         userTasks = 3;  // We only created one test task
     }
     // If "no" -> let user add tasks
-    else if (strcmp(ganttCreationChoice, "no") == 0) 
+    else if (strcmp(ganttCreationChoice, "no") == 0)
     {
         printf("How many tasks would you like to add? (1-%d)\n", MAX_TASKS);
         scanf("%d", &userTasks);
-
-        // Validate the number of tasks.
-        // if (userTasks < 1 || userTasks > MAX_TASKS)
-        // {
-        //     printf("User task amount is invalid, try again.\n");
-        //     return 0; // no tasks
-        // }
 
         // Clear out leftover newline after scanf
         getchar();
@@ -374,37 +335,34 @@ void ganttTemplate()
 /*
  * editTask() is just a placeholder for your future editing logic.
  */
-
-/*
- * editTask() is just a placeholder for your future editing logic.
- */
-
-void editTask(Task taskArray[], int taskCount)
-{
-    char choice[10];
+void editTask_test_quit(Task taskArray[], int taskSize) {
     char task_i_want_to_edit[100];
     char new_task[100];
-    bool TaskFound = false; //check if word is found with tasks, if not we will keep asking user to input task until they exit or task is found
+    char choice_to_continue_editing[10];
 
-    printf("If you wish to edit the Gantt please type 'edit'.\n");
-    printf("If you wish to run a test, type 'test'.\n");
-    printf("To exit, type 'quit' and press enter.\n");
+    char choice[10]; //so we can determine if user enters edit, if they do we will print out gantt again at the end
 
-    scanf("%s", choice); //99 used to prevent potential buffer overflows
-
-
-    // Example logic
+    //While loop that repeatedly ask user if they want to continue editing gantt
     while (true) {
-        if (strcasecmp(choice, "edit") == 0)
-        {
+        // Kept in while loop if you want to edit more tasks
+        printf("\nIf you wish to edit the Gantt please type 'edit'.\n");
+        printf("If you wish to run a test, type 'test'.\n");
+        printf("To exit, type 'quit' and press enter.\n");
+        scanf("%s", choice);
+
+        if (strcmp(choice, "edit") == 0) {
+            // Kept in this if condition so that its declared and used when user wants to edit
+            bool task_found = false; //Flag to check if task typed in was found in our list of tasks
+
             printf("Please enter the task name you wish to change exactly:\n");
-            scanf("%99s", task_i_want_to_edit); //sticking with scanf for taking the input as there is no need for fgets as we dont have to inlcude whitespace
+            scanf(" %99s", task_i_want_to_edit); //sticking with scanf for taking the input as there is no need for fgets as we dont have to inlcude whitespace
+
             //Use for loop to iterate over tasks to find the one thats the same, then overwrite.
-            for (int i = 0; i < taskCount; i++)
+            for (int i = 0; i < taskSize; i++)
             {
-                if (strcasecmp(task_i_want_to_edit, taskArray[i].taskName) == 0)
+                if (strcmp(task_i_want_to_edit, taskArray[i].taskName) == 0) // changed strcamp
                 {
-                    TaskFound = true;
+                    task_found = true;
 
                     printf("Please enter the new task name or write its old one:\n");
                     scanf("%99s", new_task); //stores new name for array or same
@@ -418,34 +376,51 @@ void editTask(Task taskArray[], int taskCount)
                     scanf("%d", &taskArray[i].endMonth);
 
                     printf("Enter how many dependencies this task has:\n");
-                    scanf("%d", &taskArray[i].dependencies);
+                    scanf("%d", &taskArray[i].dependenciesCount); // changed to dependencies count so its not reading into array
+
+                    // Input new dependencies
+                    for (int j = 0; j < taskArray[i].dependenciesCount; j++) { // make it j because of outter loop
+                        int dependent;
+                        printf("Enter dependent task no. (%d), note, first task is represented by pressing 1\n", j + 1);
+                        scanf("%d", &dependent);
+                        // now put the dependent in the list
+                        taskArray[i].dependencies[j] = dependent;
+                    }
 
                     printf("Task updated successfully!\n");
-                    return;
-
+                    break;
                 }
             }
 
-            if (TaskFound == false)
-            {
-                printf("Task does not exist.\n");
+            if (!task_found) {
+                printf("Unrecognized choice. Exiting.\n");
+            }
+
+            // Put it outside for loop so it doesn't iterate over all tasks
+            printf("Would you like to enter another task? Yes/No\n");
+            scanf("%s", choice_to_continue_editing);
+
+            if (strcmp(choice_to_continue_editing, "No") == 0) {
+                printf("Quitting...\n");
+                break;
+            }
+
+
+            else if (strcmp(choice, "quit") == 0) {
+                printf("quitting...\n");
+                break;
+            }
+
+            else {
+                printf("Invalid choice. Exiting.\n");
             }
         }
-        else if (strcasecmp(choice, "test") == 0)
-        {
-            // ...
-        }
-        else if (strcasecmp(choice, "quit") == 0)
-        {
-            printf("Quitting...\n");
-            return;
-        }
-        else
-        {
-            printf("Unrecognized choice.\n");
+
+        // User wants to test if there's dependencies
+        else if (strcmp(choice, "test") == 0) {
+            printCircularDependencies(taskArray, taskSize);
         }
     }
 }
-
 
 
