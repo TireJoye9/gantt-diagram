@@ -423,14 +423,14 @@ void editTask_test_quit(Task taskArray[], int taskCount) {
             }
 
             else {
-                printf("Invalid choice. Exiting.\n");
+                printf("Invalid choice. \n");
             }
         }
 
         // User wants to test if there's dependencies
         else if (strcmp(choice, "test") == 0) {
             int circDep = 0; // means we don't have circular dependency
-            circDep = checkCircularDependencies(taskArray, userTasks);
+            circDep = checkCircularDependencies(taskArray, taskCount);
             printf("Value of circDep is %d\n", circDep);
         }
     }
