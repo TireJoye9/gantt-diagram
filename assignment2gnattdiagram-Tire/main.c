@@ -2,12 +2,6 @@
 #include <stdio.h>
 #include <strings.h>
 
-
-
-
-//created enum so we can refer to months as integers from 1 - 12.
-enum Months {January = 1, February, March,April,May,July, August, September, October,November, December};
-
 /*
  * A simple main() that uses all of the above.
  * It:
@@ -41,15 +35,14 @@ int main(void)
     editTask_test_quit(taskArray, userTasks);
 
     // 5) reprint the display
-    for (int i = 0; i < 100; i++) {
+    for (int i = 0; i < 50; i++) {
         printf("\n"); //acts a psedudo clear screen
     }
 
-    ganttTemplate();
+    ganttTemplate(); // Print the header w/ the months
 
-    for (int i = 0; i < userTasks; i++)
-    {
-        // pass 0 as pipeCount to stay consistent with your function signature
+    // Print the rows with the tasks
+    for (int i = 0; i < userTasks; i++) {
         taskRow(taskArray[i]);
     }
 

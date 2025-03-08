@@ -21,11 +21,12 @@ void lineHorizontal(void);
 void topColumn(char *month);
 void ganttTemplate(void);
 int userInput( Task taskArray[MAX_TASKS]);
-void editTask_test_quit(Task taskArray[], int taskCount); //updated prototype to take task array and task count (user tasks)
+void editTask_test_quit(Task taskArray[], int taskSize); //updated prototype to take task array and task count (user tasks)
 void taskRow(Task task);
 void printCenteredString(const char *text, int width);
-int checkCircularDependencies(Task taskArray[MAX_TASKS], int taskCount);
-int checkCycle(int taskIndex, int visited[], int curr[], Task taskArray[]);
+// Circular Dependency prototype
+void printCircularDependencies(Task taskArray[MAX_TASKS], int taskSize);
+int checkCycle(Task taskArray[MAX_TASKS], int taskIndex , int visited[], int taskSize);
 
 
 
