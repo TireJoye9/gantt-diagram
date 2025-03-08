@@ -33,45 +33,25 @@ int main(void)
     // 3) Print each task row
     for (int i = 0; i < userTasks; i++)
     {
-        // pass 0 as pipeCount to stay consistent with your function signature
         taskRow(taskArray[i]);
     }
 
 
-
     // 4) Optionally let user edit tasks
-    char choice[10]; //so we can determine if user enters edit, if they do we will print out gantt again at the end
-    editTask_test_quit(taskArray, userTasks, choice);
+    editTask_test_quit(taskArray, userTasks);
 
-    if (strcasecmp(choice, "edit") == 0) {
-
-        for (int i = 0; i < 100; i++) {
-            printf("\n"); //acts a psedudo clear screen
-        }
-
-
-        ganttTemplate();
-
-        for (int i = 0; i < userTasks; i++)
-        {
-            // pass 0 as pipeCount to stay consistent with your function signature
-            taskRow(taskArray[i]);
-        }
-
-    }
-    else if (strcasecmp(choice, "test") == 0) {
-        int circDep = 0; // means we don't have circular dependency
-        circDep = checkCircularDependencies(taskArray, userTasks);
-        printf("Value of circDep is %d\n", circDep);
+    // 5) reprint the display
+    for (int i = 0; i < 100; i++) {
+        printf("\n"); //acts a psedudo clear screen
     }
 
-    else  {
-        printf("Unrecognized choice\n");
+    ganttTemplate();
+
+    for (int i = 0; i < userTasks; i++)
+    {
+        // pass 0 as pipeCount to stay consistent with your function signature
+        taskRow(taskArray[i]);
     }
-
-
-
-
 
     return 0;
 }

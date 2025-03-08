@@ -12,6 +12,7 @@ typedef struct {
     int endMonth;
     int dependenciesCount; // Contains value of how many dependencies user entered
     int dependencies[MAX_TASKS]; // make arr of dependencies
+    int taskID; // responsible for keeping track of what task we're looking at, helpful for circular dependencies
 } Task;
 
 // Function prototypes
@@ -20,7 +21,7 @@ void lineHorizontal(void);
 void topColumn(char *month);
 void ganttTemplate(void);
 int userInput( Task taskArray[MAX_TASKS]);
-void editTask_test_quit(Task taskArray[], int taskCount, char choice[]); //updated prototype to take task array and task count (user tasks)
+void editTask_test_quit(Task taskArray[], int taskCount); //updated prototype to take task array and task count (user tasks)
 void taskRow(Task task);
 void printCenteredString(const char *text, int width);
 int checkCircularDependencies(Task taskArray[MAX_TASKS], int taskCount);
