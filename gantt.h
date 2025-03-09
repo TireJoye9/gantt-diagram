@@ -24,9 +24,10 @@ int userInput( Task taskArray[MAX_TASKS]);
 void editTask_test_quit(Task taskArray[], int taskSize); //updated prototype to take task array and task count (user tasks)
 void taskRow(Task task);
 void printCenteredString(const char *text, int width);
+void ASCIIArt();
 // Circular Dependency prototype
 void printCircularDependencies(Task taskArray[MAX_TASKS], int taskSize);
-int checkCycle(Task taskArray[MAX_TASKS], int taskIndex , int visited[], int taskSize);
+int checkCycle(Task taskArray[MAX_TASKS], int taskIndex , int visited[]);
 
 
 

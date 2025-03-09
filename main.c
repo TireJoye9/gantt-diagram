@@ -16,7 +16,6 @@ int main(void)
 {
     // We assume you have #define MAX_TASKS 10 in gantt.h
     Task taskArray[MAX_TASKS];
-    char ganttCreationChoice[100];
 
     // 1) Gather user input
     int userTasks = userInput(taskArray);

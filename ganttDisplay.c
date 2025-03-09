@@ -10,6 +10,22 @@
 #define MAX_LINE_LENGTH 110 // Called in for loop
                             // Easier to change than loop iterations
 
+typedef enum {
+    JANUARY = 1,
+    FEBRUARY,
+    MARCH,
+    APRIL,
+    MAY,
+    JUNE,
+    JULY,
+    AUGUST,
+    SEPTEMBER,
+    OCTOBER,
+    NOVEMBER,
+    DECEMBER
+} Month;
+
+
 // Creates dotted line (horizontal) for chart
 void dottedLineHorizontal()
 {
@@ -106,9 +122,12 @@ void taskRow(Task task)
     }
     // Print the dependencies count on the far right
     printf("| ");
-    for (int i = 0; i < task.dependenciesCount; i++) {
-        printf("%d ", task.dependencies[i]);
+    if (task.dependenciesCount > 0) {
+        for (int i = 0; i < task.dependenciesCount; i++) {
+            printf("%d ", task.dependencies[i]);
+        }
     }
+
     printf("\n");
 
     // Print a dotted line below each row
@@ -171,9 +190,9 @@ void createTask(Task taskArray[MAX_TASKS], int userTasks) {
 /*
  * taskArray - collection of tasks
  * taskIndex - what task we're currently looking at in the taskArray
- * taskSize - what's the size of the task array
+ * visited - our array of tasks we've seen/haven't seen
  */
-int checkCycle(Task taskArray[MAX_TASKS], int taskIndex , int visited[], int taskSize) {
+int checkCycle(Task taskArray[MAX_TASKS], int taskIndex , int visited[]) {
     /*
      * DEPENDENCY LEGEND
      * 0 = haven't seen this task
@@ -182,7 +201,7 @@ int checkCycle(Task taskArray[MAX_TASKS], int taskIndex , int visited[], int tas
      */
 
 
-    // Set current task to 1
+    // Set current task to 1, currently looking at it
     visited[taskIndex] = 1;
     printf("%d -> ", taskArray[taskIndex].taskID);
 
@@ -190,17 +209,16 @@ int checkCycle(Task taskArray[MAX_TASKS], int taskIndex , int visited[], int tas
     for (int j = 0; j < taskArray[taskIndex].dependenciesCount; j++) {
         // convert dependencies to 0-index because of for loop
         int depIndex = taskArray[taskIndex].dependencies[j] - 1;
-
         // if we haven't seen this dependency before
         if (visited[depIndex] == 0) {
             // if we have a dependency
-            if (checkCycle(taskArray, depIndex, visited, taskSize)) {
-                return 1;
-            }
+            checkCycle(taskArray, depIndex, visited);
         }
         // if we've seen this task before, we have a dependency
-        else if (visited[depIndex] == 1) {
-            printf("Cycle detected at task %d\n", taskArray[taskIndex].taskID);
+        else {
+            printf("\nCycle detected at task %d\n", taskArray[depIndex].taskID);
+            ASCIIArt();
+            return 1;
         }
     }
 
@@ -216,12 +234,10 @@ void printCircularDependencies(Task taskArray[MAX_TASKS], int taskSize) {
     int visited[MAX_TASKS] = {0};
 
     // Check each task for cycles.
-    for (int i = 0; i < taskSize; i++) {
-        // If our index hasn't been seen before
+    for (int i = taskSize - 1; i >= 0; i--) {
         if (visited[i] == 0) {
-            // If our check cycle returns a 1 (circular dependency)
-            if (checkCycle(taskArray, i, visited, taskSize)) {
-                printf("\nCircular dependency found starting at task %d.\n", i + 1);
+            // If a cycle is detected, the recursive function prints the correct task
+            if (checkCycle(taskArray, i, visited)) {
                 return;
             }
         }
@@ -253,32 +269,89 @@ int userInput(Task taskArray[MAX_TASKS])
         printf("You decided to create a template.\n");
 
         // Example test task
-        strcpy(taskArray[0].taskName, "Test_Task");
-        taskArray[0].taskName[strcspn(taskArray[0].taskName, "\n")] = '\0';
 
-        taskArray[0].startMonth = 3;
-        taskArray[0].endMonth   = 4;
-        // Set the dependencies arr
-        taskArray[0].dependencies[0] = 1;
-        taskArray[0].dependencies[2] = 2;
+        // Task 1
+        strcpy(taskArray[0].taskName, "Unload_Dishwasher");
+        taskArray[0].startMonth = JANUARY;
+        taskArray[0].endMonth   = FEBRUARY;
+        taskArray[0].taskID     = 1;
+        taskArray[0].dependenciesCount = 0;
 
-        strcpy(taskArray[1].taskName, "Test_Task_2");
-        taskArray[1].taskName[strcspn(taskArray[1].taskName, "\n")] = '\0';
+        // Task 2
+        strcpy(taskArray[1].taskName, "Fold_Laundry");
+        taskArray[1].startMonth = FEBRUARY;
+        taskArray[1].endMonth   = MARCH;
+        taskArray[1].taskID     = 2;
+        taskArray[1].dependenciesCount = 1;
+        taskArray[1].dependencies[0] = 1;
 
-        taskArray[1].startMonth = 4;
-        taskArray[1].endMonth   = 5;
-        taskArray[1].dependencies[0] = 2;
-        taskArray[1].dependencies[2] = 3;
+        // Task 3
+        strcpy(taskArray[2].taskName, "Take_Out_Trash");
+        taskArray[2].startMonth = MARCH;
+        taskArray[2].endMonth   = MAY;
+        taskArray[2].taskID     = 3;
+        taskArray[2].dependenciesCount = 2;
+        taskArray[2].dependencies[0] = 1;
+        taskArray[2].dependencies[1] = 2;
 
-        strcpy(taskArray[2].taskName, "Test_Task_3");
-        taskArray[2].taskName[strcspn(taskArray[2].taskName, "\n")] = '\0';
+        // Task 4
+        strcpy(taskArray[3].taskName, "Read_15_Minutes");
+        taskArray[3].startMonth = MAY;
+        taskArray[3].endMonth   = JUNE;
+        taskArray[3].taskID     = 4;
+        taskArray[3].dependenciesCount = 1;
+        taskArray[3].dependencies[0] = 3;
 
-        taskArray[2].startMonth = 7;
-        taskArray[2].endMonth   = 2;
-        // This test has no dependencies
-        taskArray[2].dependencies[0] = 0;
+        // Task 5
+        strcpy(taskArray[4].taskName, "Homework");
+        taskArray[4].startMonth = JUNE;
+        taskArray[4].endMonth   = AUGUST;
+        taskArray[4].taskID     = 5;
+        taskArray[4].dependenciesCount = 0;
 
-        userTasks = 3;  // We only created one test task
+        // Task 6
+        strcpy(taskArray[5].taskName, "Workout");
+        taskArray[5].startMonth = AUGUST;
+        taskArray[5].endMonth   = SEPTEMBER;
+        taskArray[5].taskID     = 6;
+        taskArray[5].dependenciesCount = 2;
+        taskArray[5].dependencies[0] = 4;
+        taskArray[5].dependencies[1] = 5;
+
+        // Task 7
+        strcpy(taskArray[6].taskName, "Feed_Dog");
+        taskArray[6].startMonth = SEPTEMBER;
+        taskArray[6].endMonth   = OCTOBER;
+        taskArray[6].taskID     = 7;
+        taskArray[6].dependenciesCount = 1;
+        taskArray[6].dependencies[0] = 6;
+
+        // Task 8
+        strcpy(taskArray[7].taskName, "Make_Bed");
+        taskArray[7].startMonth = SEPTEMBER;
+        taskArray[7].endMonth   = NOVEMBER;
+        taskArray[7].taskID     = 8;
+        taskArray[7].dependenciesCount = 1;
+        taskArray[7].dependencies[0] = 7;
+
+        // Task 9
+        strcpy(taskArray[8].taskName, "Brush_Teeth");
+        taskArray[8].startMonth = NOVEMBER;
+        taskArray[8].endMonth   = DECEMBER;
+        taskArray[8].taskID     = 9;
+        taskArray[8].dependenciesCount = 1;
+        taskArray[8].dependencies[0] = 5;
+
+        // Task 10
+        strcpy(taskArray[9].taskName, "Play_Video_Games");
+        taskArray[9].startMonth = DECEMBER;
+        taskArray[9].endMonth   = JANUARY;  // Wraps around to January
+        taskArray[9].taskID     = 10;
+        taskArray[9].dependenciesCount = 2;
+        taskArray[9].dependencies[0] = 8;
+        taskArray[9].dependencies[1] = 9;
+
+        userTasks = 10;  // Number of tasks created
     }
     // If "no" -> let user add tasks
     else if (strcmp(ganttCreationChoice, "no") == 0)
@@ -387,8 +460,15 @@ void editTask_test_quit(Task taskArray[], int taskSize) {
                         taskArray[i].dependencies[j] = dependent;
                     }
 
-                    printf("Task updated successfully!\n");
-                    break;
+                    // Now see if they want to check for dependencies with new task
+                    printf("Task updated successfully! Would you like to check for circular dependencies? [yes] [no] \n");
+                    scanf("%s", choice);
+                    if (strcmp(choice, "yes") == 0) {
+                        printCircularDependencies(taskArray, taskSize);
+                    }
+                    else if (strcmp(choice, "no") == 0) {
+                        break;
+                    }
                 }
             }
 
@@ -397,30 +477,37 @@ void editTask_test_quit(Task taskArray[], int taskSize) {
             }
 
             // Put it outside for loop so it doesn't iterate over all tasks
-            printf("Would you like to enter another task? Yes/No\n");
+            printf("Would you like to enter another task? [yes] [no] \n");
             scanf("%s", choice_to_continue_editing);
 
-            if (strcmp(choice_to_continue_editing, "No") == 0) {
+            if (strcmp(choice_to_continue_editing, "no") == 0) {
                 printf("Quitting...\n");
                 break;
             }
+        }
 
-
-            else if (strcmp(choice, "quit") == 0) {
-                printf("quitting...\n");
-                break;
-            }
-
-            else {
-                printf("Invalid choice. Exiting.\n");
-            }
+        else if (strcmp(choice, "quit") == 0) {
+            printf("quitting...\n");
+            break;
         }
 
         // User wants to test if there's dependencies
         else if (strcmp(choice, "test") == 0) {
             printCircularDependencies(taskArray, taskSize);
         }
+
+        else {
+            printf("Invalid choice. Exiting.\n");
+        }
+
     }
 }
 
+void ASCIIArt() {
+    printf("        .\n");
+    printf("     .;;............ ..\n");
+    printf("   .;;;;::::::::::::..\n");
+    printf("    ':;;:::::::::::: . .\n");
+    printf("      ':\n");
+}
 
